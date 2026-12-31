@@ -3,55 +3,62 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dompetku - @yield('title')</title>
+    <title>@yield('title', 'DompetKu')</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Inter', sans-serif; }
     </style>
 </head>
-<body class="bg-gray-50 text-gray-800">
-    <div class="flex h-screen">
-        <aside class="w-64 bg-white border-r border-gray-200 hidden md:flex flex-col justify-between">
-            <div>
-                <div class="p-6">
-                    <h1 class="text-2xl font-bold text-indigo-600 tracking-tighter">DompetKu</h1>
-                </div>
-                <nav class="mt-6 px-6 space-y-2">
-                    <a href="{{ url('/') }}" class="block px-4 py-2.5 {{ Request::is('/') ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }} rounded-lg transition">
-                        Dashboard
-                    </a>
-                    <a href="{{ url('/transaksi/create') }}" class="block px-4 py-2.5 {{ Request::is('transaksi/create') ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }} rounded-lg transition">
-                        Tambah Transaksi
-                    </a>
-                    <a href="{{ url('/laporan') }}" class="block px-4 py-2.5 {{ Request::is('laporan') ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }} rounded-lg transition">
-                        Laporan (VIP)
-                    </a>
-                </nav>
-            </div>
-            <div class="p-6">
-                <a href="{{ url('/logout') }}" class="block px-4 py-2.5 text-rose-600 hover:bg-rose-50 rounded-lg font-medium transition text-center border border-rose-200">
-                    Logout
+<body class="bg-gray-50 text-gray-800 min-h-screen">
+    <!-- Navbar -->
+    <nav class="bg-white border-b border-gray-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <a href="{{ route('transaksi.index') }}" class="text-xl font-bold text-indigo-600 tracking-tighter">
+                DompetKu
+            </a>
+
+            <div class="flex items-center gap-4 text-sm">
+                <a href="{{ route('transaksi.index') }}"
+                   class="font-medium transition {{ request()->routeIs('transaksi.*') ? 'text-indigo-600' : 'text-gray-600 hover:text-gray-900' }}">
+                    Transaksi
                 </a>
-            </div>
-        </aside>
+                <a href="{{ route('laporan.index') }}"
+                   class="font-medium transition {{ request()->routeIs('laporan.*') ? 'text-indigo-600' : 'text-gray-600 hover:text-gray-900' }}">
+                    Laporan
+                </a>
 
-        <main class="flex-1 flex flex-col overflow-hidden">
-            <header class="bg-white shadow-sm border-b border-gray-200 p-4 md:hidden flex justify-between items-center">
-                <h1 class="text-xl font-bold text-indigo-600">DompetKu</h1>
-                <a href="{{ url('/logout') }}" class="text-sm text-rose-600 font-medium">Logout</a>
-            </header>
-            <div class="flex-1 overflow-auto p-4 md:p-8">
-                @if(session('success'))
-                    <div class="mb-6 p-4 bg-green-50 border-l-4 border-green-500 text-green-700 rounded-r shadow-sm">
-                        <p class="font-bold">Berhasil!</p>
-                        <p>{{ session('success') }}</p>
-                    </div>
-                @endif
+                <span class="hidden sm:block h-4 w-px bg-gray-200"></span>
 
-                @yield('content')
+                <form action="{{ route('logout') }}" method="POST" class="inline">
+                    @csrf
+                    <button type="submit"
+                        onclick="return confirm('Yakin ingin logout?')"
+                        class="px-3 py-1.5 bg-rose-50 text-rose-600 border border-rose-200 rounded-lg text-xs font-semibold hover:bg-rose-100 transition">
+                        Logout
+                    </button>
+                </form>
             </div>
-        </main>
-    </div>
+        </div>
+    </nav>
+
+    <!-- Konten Utama -->
+    <main class="max-w-5xl mx-auto p-6">
+        @if(session('success'))
+            <div class="mb-4 p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-lg text-sm">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if(session('error'))
+            <div class="mb-4 p-3 bg-rose-50 border border-rose-200 text-rose-600 rounded-lg text-sm">
+                {{ session('error') }}
+            </div>
+        @endif
+
+        @yield('content')
+    </main>
+
+    @stack('scripts')
 </body>
 </html>
